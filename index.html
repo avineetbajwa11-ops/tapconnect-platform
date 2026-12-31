@@ -4,12 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TapConnect Dashboard</title>
+<title>TapConnect</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial;background:#0b1019;color:white;padding:20px}
+body{font-family:Arial;background:#0b1019;color:white;padding:20px;min-height:100vh}
 .container{max-width:650px;margin:auto}
 .logo{text-align:center;font-size:30px;font-weight:800;margin:20px 0}
 .logo span{color:#54dfbd}
@@ -19,13 +18,18 @@ h2{margin-bottom:12px}
 p{color:#9ba7b7;font-size:14px;line-height:1.5}
 label{display:block;margin-top:17px;font-size:14px;color:#cbd5e1}
 input{width:100%;padding:14px;margin-top:8px;border:1px solid #354257;border-radius:9px;background:#0d1521;color:white;font-size:15px}
-button{width:100%;padding:15px;margin-top:18px;border:0;border-radius:9px;background:#54dfbd;font-weight:bold;font-size:16px}
+button,.link{display:block;width:100%;padding:15px;margin-top:16px;border:0;border-radius:9px;background:#54dfbd;color:#071710;font-weight:bold;font-size:15px;text-align:center;text-decoration:none;cursor:pointer}
 .secondary{background:transparent;color:#54dfbd;border:1px solid #54dfbd}
-#dashboard{display:none}
+#dashboard,#publicPage{display:none}
 #message{margin-top:15px;text-align:center}
+#publicPhoto{width:120px;height:120px;object-fit:cover;border-radius:50%;display:none;margin:10px auto 20px}
+.publicName{text-align:center;font-size:26px;margin-bottom:8px}
+.publicBusiness{text-align:center;color:#54dfbd;margin-bottom:18px}
+.publicInfo{text-align:center;margin:8px 0}
+#publicLinks{margin-top:18px}
+#profileUrl{word-break:break-all;color:#54dfbd;margin-top:12px}
 </style>
 </head>
-
 <body>
 <div class="container">
 
@@ -42,161 +46,232 @@ button{width:100%;padding:15px;margin-top:18px;border:0;border-radius:9px;backgr
 </div>
 
 <div id="dashboard">
-
 <div class="card">
 <h2>My Digital Profile</h2>
-<p>Update your details below. Your saved information will be stored in TapConnect.</p>
+<p>Update your details below and save your profile.</p>
 
 <label>Full Name</label>
 <input id="full_name" placeholder="Your full name">
-
 <label>Business Name</label>
 <input id="business_name" placeholder="Your business name">
-
 <label>Profile Photo / Logo URL</label>
-<input id="profile_photo" placeholder="https://example.com/photo.jpg">
-
+<input id="profile_photo" placeholder="https://...">
 <label>Phone Number</label>
 <input id="phone" placeholder="+44...">
-
 <label>WhatsApp Link</label>
 <input id="whatsapp" placeholder="https://wa.me/...">
-
 <label>Email</label>
 <input id="profile_email" type="email" placeholder="Business email">
-
 <label>Website</label>
 <input id="website" placeholder="https://...">
-
 <label>Instagram</label>
 <input id="instagram" placeholder="Instagram profile link">
-
 <label>Facebook</label>
 <input id="facebook" placeholder="Facebook profile link">
-
 <label>TikTok</label>
 <input id="tiktok" placeholder="TikTok profile link">
-
 <label>LinkedIn</label>
 <input id="linkedin" placeholder="LinkedIn profile link">
-
 <label>Google Review Link</label>
 <input id="google_review" placeholder="Google review link">
 
 <button onclick="saveProfile()">Save Profile</button>
 <p id="saveMessage"></p>
+
+<div id="shareArea" style="display:none;margin-top:22px">
+<h3>Your NFC Profile Link</h3>
+<p id="profileUrl"></p>
+<button class="secondary" onclick="copyProfileLink()">Copy Profile Link</button>
+</div>
+
 <button class="secondary" onclick="logout()">Log Out</button>
 </div>
 </div>
 
+<div id="publicPage">
+<div class="card">
+<img id="publicPhoto" alt="Profile photo">
+<h2 class="publicName" id="publicName"></h2>
+<p class="publicBusiness" id="publicBusiness"></p>
+<p class="publicInfo" id="publicPhone"></p>
+<p class="publicInfo" id="publicEmail"></p>
+<div id="publicLinks"></div>
+</div>
 </div>
 
 <script>
 const SUPABASE_URL = "https://wjliimudezhzzunmqhio.supabase.co";
 const SUPABASE_KEY = "sb_publishable_a0ZZ8_39EEac4hwXTf2V4Q_g-KkqCjU";
 
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser = null;
+let currentProfileLink = "";
+
+const fields = [
+"full_name","business_name","profile_photo","phone",
+"whatsapp","email","website","instagram","facebook",
+"tiktok","linkedin","google_review"
+];
+
+function show(id){
+document.getElementById("login").style.display="none";
+document.getElementById("dashboard").style.display="none";
+document.getElementById("publicPage").style.display="none";
+document.getElementById(id).style.display="block";
+}
 
 async function login(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
- document.getElementById("loginMessage").textContent = "Please wait...";
-
- const {data,error} = await client.auth.signInWithPassword({
-  email,password
- });
-
- if(error){
-  document.getElementById("loginMessage").textContent = error.message;
-  return;
- }
-
- currentUser = data.user;
- await openDashboard();
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("loginMessage");
+msg.textContent="Please wait...";
+const {data,error}=await client.auth.signInWithPassword({email,password});
+if(error){msg.textContent=error.message;return;}
+currentUser=data.user;
+await openDashboard();
 }
 
 async function openDashboard(){
- document.getElementById("login").style.display="none";
- document.getElementById("dashboard").style.display="block";
+show("dashboard");
+document.getElementById("shareArea").style.display="none";
 
- const {data,error} = await client
-  .from("profiles")
-  .select("*")
-  .eq("id",currentUser.id)
-  .maybeSingle();
+const {data,error}=await client.from("profiles")
+.select("*").eq("id",currentUser.id).maybeSingle();
 
- if(error){
-  document.getElementById("saveMessage").textContent = error.message;
-  return;
- }
+if(error){
+document.getElementById("saveMessage").textContent=error.message;
+return;
+}
+if(!data){
+document.getElementById("saveMessage").textContent="Profile record not found.";
+return;
+}
 
- if(data){
-  const fields = [
-   "full_name","business_name","profile_photo","phone",
-   "whatsapp","email","website","instagram","facebook",
-   "tiktok","linkedin","google_review"
-  ];
+fields.forEach(field=>{
+document.getElementById(field).value=data[field]||"";
+});
 
-  fields.forEach(field=>{
-   document.getElementById(field).value = data[field] || "";
-  });
- }
+currentProfileLink=window.location.origin+window.location.pathname+
+"?profile="+currentUser.id;
+
+document.getElementById("profileUrl").textContent=currentProfileLink;
+document.getElementById("shareArea").style.display="block";
 }
 
 async function saveProfile(){
- const message = document.getElementById("saveMessage");
- message.textContent = "Saving...";
+const msg=document.getElementById("saveMessage");
+msg.textContent="Saving...";
 
- const profile = {
-  full_name:document.getElementById("full_name").value.trim(),
-  business_name:document.getElementById("business_name").value.trim(),
-  profile_photo:document.getElementById("profile_photo").value.trim(),
-  phone:document.getElementById("phone").value.trim(),
-  whatsapp:document.getElementById("whatsapp").value.trim(),
-  email:document.getElementById("profile_email").value.trim(),
-  website:document.getElementById("website").value.trim(),
-  instagram:document.getElementById("instagram").value.trim(),
-  facebook:document.getElementById("facebook").value.trim(),
-  tiktok:document.getElementById("tiktok").value.trim(),
-  linkedin:document.getElementById("linkedin").value.trim(),
-  google_review:document.getElementById("google_review").value.trim()
- };
+const profile={};
+fields.forEach(field=>{
+profile[field]=document.getElementById(field).value.trim();
+});
+profile.is_public=true;
 
- const {error} = await client
-  .from("profiles")
-  .update(profile)
-  .eq("id",currentUser.id);
+const {error}=await client.from("profiles")
+.update(profile).eq("id",currentUser.id);
 
- if(error){
-  message.textContent = "Error: " + error.message;
-  return;
- }
+if(error){
+msg.textContent="Error: "+error.message;
+return;
+}
 
- message.textContent = "Profile saved successfully!";
+msg.textContent="Profile saved successfully!";
+currentProfileLink=window.location.origin+window.location.pathname+
+"?profile="+currentUser.id;
+document.getElementById("profileUrl").textContent=currentProfileLink;
+document.getElementById("shareArea").style.display="block";
+}
+
+function addLink(container,label,url){
+if(!url)return;
+try{
+const parsed=new URL(url);
+if(!["http:","https:"].includes(parsed.protocol))return;
+const a=document.createElement("a");
+a.className="link";
+a.textContent=label;
+a.href=parsed.href;
+a.target="_blank";
+a.rel="noopener noreferrer";
+container.appendChild(a);
+}catch(e){}
+}
+
+function openPublicProfile(data){
+show("publicPage");
+document.getElementById("publicName").textContent=data.full_name||"";
+document.getElementById("publicBusiness").textContent=data.business_name||"";
+document.getElementById("publicPhone").textContent=data.phone||"";
+document.getElementById("publicEmail").textContent=data.email||"";
+
+const photo=document.getElementById("publicPhoto");
+if(data.profile_photo){
+try{
+const u=new URL(data.profile_photo);
+if(["http:","https:"].includes(u.protocol)){
+photo.src=u.href;
+photo.style.display="block";
+}
+}catch(e){}
+}
+
+const links=document.getElementById("publicLinks");
+links.innerHTML="";
+addLink(links,"Call",data.phone?"tel:"+data.phone:"");
+addLink(links,"WhatsApp",data.whatsapp);
+addLink(links,"Website",data.website);
+addLink(links,"Instagram",data.instagram);
+addLink(links,"Facebook",data.facebook);
+addLink(links,"TikTok",data.tiktok);
+addLink(links,"LinkedIn",data.linkedin);
+addLink(links,"Google Reviews",data.google_review);
+}
+
+async function loadPublicProfile(id){
+const {data,error}=await client.from("profiles")
+.select("*").eq("id",id).eq("is_public",true).maybeSingle();
+
+if(error||!data){
+document.body.innerHTML="<div style='text-align:center;padding:50px;color:white;background:#0b1019;min-height:100vh'><h2>Profile not found</h2><p>This profile may not be public yet.</p></div>";
+return;
+}
+openPublicProfile(data);
+}
+
+async function copyProfileLink(){
+try{
+await navigator.clipboard.writeText(currentProfileLink);
+document.getElementById("saveMessage").textContent="Profile link copied!";
+}catch(e){
+document.getElementById("saveMessage").textContent="Copy this link: "+currentProfileLink;
+}
 }
 
 async function logout(){
- await client.auth.signOut();
- currentUser = null;
- document.getElementById("dashboard").style.display="none";
- document.getElementById("login").style.display="block";
+await client.auth.signOut();
+currentUser=null;
+show("login");
 }
 
-async function checkSession(){
- const {data} = await client.auth.getSession();
+async function start(){
+const params=new URLSearchParams(window.location.search);
+const publicId=params.get("profile");
 
- if(data.session){
-  currentUser = data.session.user;
-  await openDashboard();
- }
+if(publicId){
+await loadPublicProfile(publicId);
+return;
 }
 
-checkSession();
+const {data}=await client.auth.getSession();
+if(data.session){
+currentUser=data.session.user;
+await openDashboard();
+}else{
+show("login");
+}
+}
+start();
 </script>
 </body>
 </html>
