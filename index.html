@@ -4,370 +4,199 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TapConnect | Your Digital Identity</title>
-
+<title>TapConnect Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #0b1019;
-  color: white;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-}
-
-.container {
-  width: 100%;
-  max-width: 420px;
-  text-align: center;
-}
-
-.logo {
-  font-size: 30px;
-  font-weight: 800;
-  margin-bottom: 12px;
-}
-
-.logo span {
-  color: #54dfbd;
-}
-
-.subtitle {
-  color: #9ba7b7;
-  margin-bottom: 30px;
-}
-
-.card {
-  background: #151e2c;
-  border: 1px solid #293548;
-  border-radius: 20px;
-  padding: 26px;
-  text-align: left;
-}
-
-h2 {
-  margin-bottom: 10px;
-}
-
-p {
-  color: #9ba7b7;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-input {
-  width: 100%;
-  padding: 15px;
-  margin-top: 16px;
-  border: 1px solid #354257;
-  border-radius: 10px;
-  background: #0d1521;
-  color: white;
-  font-size: 15px;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 16px;
-  border: 0;
-  border-radius: 10px;
-  background: #54dfbd;
-  color: #0b1019;
-  font-weight: bold;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.secondary {
-  background: transparent;
-  color: #54dfbd;
-  border: 1px solid #54dfbd;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-#message {
-  margin-top: 16px;
-  text-align: center;
-}
-
-#dashboard {
-  display: none;
-}
-
-.footer {
-  margin-top: 25px;
-  color: #738195;
-  font-size: 12px;
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#0b1019;color:white;padding:20px}
+.container{max-width:650px;margin:auto}
+.logo{text-align:center;font-size:30px;font-weight:800;margin:20px 0}
+.logo span{color:#54dfbd}
+.subtitle{text-align:center;color:#9ba7b7;margin-bottom:25px}
+.card{background:#151e2c;border:1px solid #293548;border-radius:18px;padding:22px;margin-bottom:20px}
+h2{margin-bottom:12px}
+p{color:#9ba7b7;font-size:14px;line-height:1.5}
+label{display:block;margin-top:17px;font-size:14px;color:#cbd5e1}
+input{width:100%;padding:14px;margin-top:8px;border:1px solid #354257;border-radius:9px;background:#0d1521;color:white;font-size:15px}
+button{width:100%;padding:15px;margin-top:18px;border:0;border-radius:9px;background:#54dfbd;font-weight:bold;font-size:16px}
+.secondary{background:transparent;color:#54dfbd;border:1px solid #54dfbd}
+#dashboard{display:none}
+#message{margin-top:15px;text-align:center}
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <div class="logo">TAP<span>CONNECT</span></div>
+<div class="logo">TAP<span>CONNECT</span></div>
+<div class="subtitle">Your identity. One tap away.</div>
 
-  <div class="subtitle">Your identity. One tap away.</div>
+<div class="card" id="login">
+<h2>Welcome back</h2>
+<p>Sign in to manage your digital profile.</p>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</div>
 
-  <div class="card" id="login">
+<div id="dashboard">
 
-    <h2 id="heading">Welcome back</h2>
+<div class="card">
+<h2>My Digital Profile</h2>
+<p>Update your details below. Your saved information will be stored in TapConnect.</p>
 
-    <p id="description">
-      Sign in to manage your digital business profile.
-    </p>
+<label>Full Name</label>
+<input id="full_name" placeholder="Your full name">
 
-    <input
-      id="email"
-      type="email"
-      placeholder="Email address"
-      autocomplete="email"
-    >
+<label>Business Name</label>
+<input id="business_name" placeholder="Your business name">
 
-    <input
-      id="password"
-      type="password"
-      placeholder="Password"
-      autocomplete="current-password"
-    >
+<label>Profile Photo / Logo URL</label>
+<input id="profile_photo" placeholder="https://example.com/photo.jpg">
 
-    <button id="mainButton" onclick="handleAuth()">
-      Continue
-    </button>
+<label>Phone Number</label>
+<input id="phone" placeholder="+44...">
 
-    <button
-      class="secondary"
-      id="toggleButton"
-      onclick="toggleMode()"
-    >
-      Create an account
-    </button>
+<label>WhatsApp Link</label>
+<input id="whatsapp" placeholder="https://wa.me/...">
 
-    <p id="message" aria-live="polite"></p>
+<label>Email</label>
+<input id="profile_email" type="email" placeholder="Business email">
 
-  </div>
+<label>Website</label>
+<input id="website" placeholder="https://...">
 
-  <div class="card" id="dashboard">
+<label>Instagram</label>
+<input id="instagram" placeholder="Instagram profile link">
 
-    <h2>Welcome to TapConnect!</h2>
+<label>Facebook</label>
+<input id="facebook" placeholder="Facebook profile link">
 
-    <p id="userEmail"></p>
+<label>TikTok</label>
+<input id="tiktok" placeholder="TikTok profile link">
 
-    <p style="margin-top:20px">
-      Your account is ready.
-      Your digital profile setup is coming next.
-    </p>
+<label>LinkedIn</label>
+<input id="linkedin" placeholder="LinkedIn profile link">
 
-    <button onclick="logout()">Log out</button>
+<label>Google Review Link</label>
+<input id="google_review" placeholder="Google review link">
 
-  </div>
-
-  <div class="footer">
-    SMART NFC DIGITAL IDENTITY PLATFORM
-  </div>
+<button onclick="saveProfile()">Save Profile</button>
+<p id="saveMessage"></p>
+<button class="secondary" onclick="logout()">Log Out</button>
+</div>
+</div>
 
 </div>
 
 <script>
-
-// SUPABASE CONNECTION
-
-const SUPABASE_URL =
-"https://wjliimudezhzzunmqhio.supabase.co";
-
-const SUPABASE_KEY =
- "sb_publishable_a0ZZ8_39EEac4hwXTf2V4Q_g-KkqCjU";
+const SUPABASE_URL = "https://wjliimudezhzzunmqhio.supabase.co";
+const SUPABASE_KEY = "sb_publishable_a0ZZ8_39EEac4hwXTf2V4Q_g-KkqCjU";
 
 const client = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-let signupMode = false;
+let currentUser = null;
 
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ document.getElementById("loginMessage").textContent = "Please wait...";
 
-// SHOW MESSAGE
+ const {data,error} = await client.auth.signInWithPassword({
+  email,password
+ });
 
-function showMessage(text) {
-  document.getElementById("message").textContent = text;
+ if(error){
+  document.getElementById("loginMessage").textContent = error.message;
+  return;
+ }
+
+ currentUser = data.user;
+ await openDashboard();
 }
 
+async function openDashboard(){
+ document.getElementById("login").style.display="none";
+ document.getElementById("dashboard").style.display="block";
 
-// SWITCH LOGIN / SIGNUP
+ const {data,error} = await client
+  .from("profiles")
+  .select("*")
+  .eq("id",currentUser.id)
+  .maybeSingle();
 
-function toggleMode() {
+ if(error){
+  document.getElementById("saveMessage").textContent = error.message;
+  return;
+ }
 
-  signupMode = !signupMode;
+ if(data){
+  const fields = [
+   "full_name","business_name","profile_photo","phone",
+   "whatsapp","email","website","instagram","facebook",
+   "tiktok","linkedin","google_review"
+  ];
 
-  document.getElementById("heading").textContent =
-    signupMode ? "Create your account" : "Welcome back";
-
-  document.getElementById("description").textContent =
-    signupMode
-    ? "Join TapConnect today."
-    : "Sign in to manage your digital business profile.";
-
-  document.getElementById("mainButton").textContent =
-    signupMode ? "Create account" : "Continue";
-
-  document.getElementById("toggleButton").textContent =
-    signupMode ? "Back to login" : "Create an account";
-
-  document.getElementById("password").autocomplete =
-    signupMode ? "new-password" : "current-password";
-
-  showMessage("");
+  fields.forEach(field=>{
+   document.getElementById(field).value = data[field] || "";
+  });
+ }
 }
 
+async function saveProfile(){
+ const message = document.getElementById("saveMessage");
+ message.textContent = "Saving...";
 
-// SIGNUP / LOGIN
+ const profile = {
+  full_name:document.getElementById("full_name").value.trim(),
+  business_name:document.getElementById("business_name").value.trim(),
+  profile_photo:document.getElementById("profile_photo").value.trim(),
+  phone:document.getElementById("phone").value.trim(),
+  whatsapp:document.getElementById("whatsapp").value.trim(),
+  email:document.getElementById("profile_email").value.trim(),
+  website:document.getElementById("website").value.trim(),
+  instagram:document.getElementById("instagram").value.trim(),
+  facebook:document.getElementById("facebook").value.trim(),
+  tiktok:document.getElementById("tiktok").value.trim(),
+  linkedin:document.getElementById("linkedin").value.trim(),
+  google_review:document.getElementById("google_review").value.trim()
+ };
 
-async function handleAuth() {
+ const {error} = await client
+  .from("profiles")
+  .update(profile)
+  .eq("id",currentUser.id);
 
-  const email =
-    document.getElementById("email").value.trim();
+ if(error){
+  message.textContent = "Error: " + error.message;
+  return;
+ }
 
-  const password =
-    document.getElementById("password").value;
-
-  const button =
-    document.getElementById("mainButton");
-
-  if (!email || !password) {
-    showMessage("Please enter your email and password.");
-    return;
-  }
-
-  if (password.length < 6) {
-    showMessage("Password must be at least 6 characters.");
-    return;
-  }
-
-  button.disabled = true;
-  showMessage("Please wait...");
-
-  try {
-
-    let result;
-
-    if (signupMode) {
-
-      result = await client.auth.signUp({
-        email: email,
-        password: password
-      });
-
-    } else {
-
-      result = await client.auth.signInWithPassword({
-        email: email,
-        password: password
-      });
-
-    }
-
-    if (result.error) {
-      showMessage(result.error.message);
-      return;
-    }
-
-    if (signupMode && !result.data.session) {
-
-      showMessage(
-        "Account created! Check your email to confirm your account, then log in."
-      );
-
-      return;
-    }
-
-    if (result.data.user) {
-      showDashboard(result.data.user.email);
-    }
-
-  } catch (error) {
-
-    showMessage("Something went wrong. Please try again.");
-
-  } finally {
-
-    button.disabled = false;
-
-  }
-
+ message.textContent = "Profile saved successfully!";
 }
 
-
-// DASHBOARD
-
-function showDashboard(email) {
-
-  document.getElementById("login").style.display = "none";
-
-  document.getElementById("dashboard").style.display = "block";
-
-  document.getElementById("userEmail").textContent = email;
-
+async function logout(){
+ await client.auth.signOut();
+ currentUser = null;
+ document.getElementById("dashboard").style.display="none";
+ document.getElementById("login").style.display="block";
 }
 
+async function checkSession(){
+ const {data} = await client.auth.getSession();
 
-// LOGOUT
-
-async function logout() {
-
-  await client.auth.signOut();
-
-  document.getElementById("dashboard").style.display = "none";
-
-  document.getElementById("login").style.display = "block";
-
-  document.getElementById("email").value = "";
-
-  document.getElementById("password").value = "";
-
-  signupMode = false;
-
-  document.getElementById("heading").textContent = "Welcome back";
-
-  document.getElementById("mainButton").textContent = "Continue";
-
-  document.getElementById("toggleButton").textContent =
-    "Create an account";
-
-  showMessage("");
-
-}
-
-
-// CHECK EXISTING LOGIN
-
-async function checkSession() {
-
-  const { data, error } = await client.auth.getSession();
-
-  if (!error && data.session) {
-    showDashboard(data.session.user.email);
-  }
-
+ if(data.session){
+  currentUser = data.session.user;
+  await openDashboard();
+ }
 }
 
 checkSession();
-
 </script>
-
 </body>
 </html>
