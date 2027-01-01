@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TapConnect</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial;background:#0b1019;color:white;padding:20px;min-height:100vh}
@@ -21,8 +22,8 @@ input{width:100%;padding:14px;margin-top:8px;border:1px solid #354257;border-rad
 button,.link{display:block;width:100%;padding:15px;margin-top:16px;border:0;border-radius:9px;background:#54dfbd;color:#071710;font-weight:bold;font-size:15px;text-align:center;text-decoration:none;cursor:pointer}
 .secondary{background:transparent;color:#54dfbd;border:1px solid #54dfbd}
 #dashboard,#publicPage{display:none}
-#message{margin-top:15px;text-align:center}
-#publicPhoto{width:120px;height:120px;object-fit:cover;border-radius:50%;display:none;margin:10px auto 20px}
+#loginMessage,#saveMessage{margin-top:15px;text-align:center}
+#publicPhoto{width:150px;height:150px;object-fit:cover;border-radius:50%;display:none;margin:10px auto 20px}
 .publicName{text-align:center;font-size:26px;margin-bottom:8px}
 .publicBusiness{text-align:center;color:#54dfbd;margin-bottom:18px}
 .publicInfo{text-align:center;margin:8px 0}
@@ -30,6 +31,7 @@ button,.link{display:block;width:100%;padding:15px;margin-top:16px;border:0;bord
 #profileUrl{word-break:break-all;color:#54dfbd;margin-top:12px}
 </style>
 </head>
+
 <body>
 <div class="container">
 
@@ -37,11 +39,14 @@ button,.link{display:block;width:100%;padding:15px;margin-top:16px;border:0;bord
 <div class="subtitle">Your identity. One tap away.</div>
 
 <div class="card" id="login">
-<h2>Welcome back</h2>
-<p>Sign in to manage your digital profile.</p>
+<h2 id="authHeading">Welcome back</h2>
+<p id="authDescription">Sign in to manage your digital profile.</p>
+
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
+
+<button id="authButton" onclick="handleAuth()">Login</button>
+<button class="secondary" id="toggleButton" onclick="toggleAuthMode()">Create an account</button>
 <p id="loginMessage"></p>
 </div>
 
@@ -52,26 +57,37 @@ button,.link{display:block;width:100%;padding:15px;margin-top:16px;border:0;bord
 
 <label>Full Name</label>
 <input id="full_name" placeholder="Your full name">
+
 <label>Business Name</label>
 <input id="business_name" placeholder="Your business name">
+
 <label>Profile Photo / Logo URL</label>
 <input id="profile_photo" placeholder="https://...">
+
 <label>Phone Number</label>
 <input id="phone" placeholder="+44...">
+
 <label>WhatsApp Link</label>
 <input id="whatsapp" placeholder="https://wa.me/...">
+
 <label>Email</label>
 <input id="profile_email" type="email" placeholder="Business email">
+
 <label>Website</label>
 <input id="website" placeholder="https://...">
+
 <label>Instagram</label>
 <input id="instagram" placeholder="Instagram profile link">
+
 <label>Facebook</label>
 <input id="facebook" placeholder="Facebook profile link">
+
 <label>TikTok</label>
 <input id="tiktok" placeholder="TikTok profile link">
+
 <label>LinkedIn</label>
 <input id="linkedin" placeholder="LinkedIn profile link">
+
 <label>Google Review Link</label>
 <input id="google_review" placeholder="Google review link">
 
@@ -99,19 +115,27 @@ button,.link{display:block;width:100%;padding:15px;margin-top:16px;border:0;bord
 </div>
 </div>
 
+</div>
+
 <script>
 const SUPABASE_URL = "https://wjliimudezhzzunmqhio.supabase.co";
 const SUPABASE_KEY = "sb_publishable_a0ZZ8_39EEac4hwXTf2V4Q_g-KkqCjU";
 
 const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser = null;
 let currentProfileLink = "";
+let signupMode = false;
 
 const fields = [
 "full_name","business_name","profile_photo","phone",
 "whatsapp","email","website","instagram","facebook",
 "tiktok","linkedin","google_review"
 ];
+
+function inputId(field){
+return field === "email" ? "profile_email" : field;
+}
 
 function show(id){
 document.getElementById("login").style.display="none";
@@ -120,15 +144,73 @@ document.getElementById("publicPage").style.display="none";
 document.getElementById(id).style.display="block";
 }
 
-async function login(){
+function toggleAuthMode(){
+signupMode = !signupMode;
+
+document.getElementById("authHeading").textContent =
+signupMode ? "Create your account" : "Welcome back";
+
+document.getElementById("authDescription").textContent =
+signupMode ? "Create your TapConnect account." :
+"Sign in to manage your digital profile.";
+
+document.getElementById("authButton").textContent =
+signupMode ? "Create account" : "Login";
+
+document.getElementById("toggleButton").textContent =
+signupMode ? "Back to login" : "Create an account";
+
+document.getElementById("loginMessage").textContent="";
+}
+
+async function handleAuth(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 const msg=document.getElementById("loginMessage");
+
+if(!email || !password){
+msg.textContent="Enter your email and password.";
+return;
+}
+
+if(signupMode && password.length<6){
+msg.textContent="Password must be at least 6 characters.";
+return;
+}
+
 msg.textContent="Please wait...";
-const {data,error}=await client.auth.signInWithPassword({email,password});
-if(error){msg.textContent=error.message;return;}
+
+try{
+if(signupMode){
+const {data,error}=await client.auth.signUp({email,password});
+
+if(error){
+msg.textContent=error.message;
+return;
+}
+
+if(!data.session){
+msg.textContent="Account created! Check your email to confirm, then log in.";
+return;
+}
+
 currentUser=data.user;
 await openDashboard();
+
+}else{
+const {data,error}=await client.auth.signInWithPassword({email,password});
+
+if(error){
+msg.textContent=error.message;
+return;
+}
+
+currentUser=data.user;
+await openDashboard();
+}
+}catch(error){
+msg.textContent="Something went wrong. Please try again.";
+}
 }
 
 async function openDashboard(){
@@ -142,13 +224,14 @@ if(error){
 document.getElementById("saveMessage").textContent=error.message;
 return;
 }
+
 if(!data){
-document.getElementById("saveMessage").textContent="Profile record not found.";
+document.getElementById("saveMessage").textContent="Profile record not found. Please refresh and try again.";
 return;
 }
 
 fields.forEach(field=>{
-document.getElementById(field).value=data[field]||"";
+document.getElementById(inputId(field)).value=data[field]||"";
 });
 
 currentProfileLink=window.location.origin+window.location.pathname+
@@ -163,9 +246,11 @@ const msg=document.getElementById("saveMessage");
 msg.textContent="Saving...";
 
 const profile={};
+
 fields.forEach(field=>{
-profile[field]=document.getElementById(field).value.trim();
+profile[field]=document.getElementById(inputId(field)).value.trim();
 });
+
 profile.is_public=true;
 
 const {error}=await client.from("profiles")
@@ -177,17 +262,22 @@ return;
 }
 
 msg.textContent="Profile saved successfully!";
+
 currentProfileLink=window.location.origin+window.location.pathname+
 "?profile="+currentUser.id;
+
 document.getElementById("profileUrl").textContent=currentProfileLink;
 document.getElementById("shareArea").style.display="block";
 }
 
 function addLink(container,label,url){
 if(!url)return;
+
 try{
 const parsed=new URL(url);
+
 if(!["http:","https:"].includes(parsed.protocol))return;
+
 const a=document.createElement("a");
 a.className="link";
 a.textContent=label;
@@ -195,17 +285,21 @@ a.href=parsed.href;
 a.target="_blank";
 a.rel="noopener noreferrer";
 container.appendChild(a);
+
 }catch(e){}
 }
 
 function openPublicProfile(data){
 show("publicPage");
+
 document.getElementById("publicName").textContent=data.full_name||"";
 document.getElementById("publicBusiness").textContent=data.business_name||"";
 document.getElementById("publicPhone").textContent=data.phone||"";
 document.getElementById("publicEmail").textContent=data.email||"";
 
 const photo=document.getElementById("publicPhoto");
+photo.style.display="none";
+
 if(data.profile_photo){
 try{
 const u=new URL(data.profile_photo);
@@ -218,7 +312,15 @@ photo.style.display="block";
 
 const links=document.getElementById("publicLinks");
 links.innerHTML="";
-addLink(links,"Call",data.phone?"tel:"+data.phone:"");
+
+if(data.phone){
+const a=document.createElement("a");
+a.className="link";
+a.textContent="Call";
+a.href="tel:"+data.phone;
+links.appendChild(a);
+}
+
 addLink(links,"WhatsApp",data.whatsapp);
 addLink(links,"Website",data.website);
 addLink(links,"Instagram",data.instagram);
@@ -236,6 +338,7 @@ if(error||!data){
 document.body.innerHTML="<div style='text-align:center;padding:50px;color:white;background:#0b1019;min-height:100vh'><h2>Profile not found</h2><p>This profile may not be public yet.</p></div>";
 return;
 }
+
 openPublicProfile(data);
 }
 
@@ -251,7 +354,9 @@ document.getElementById("saveMessage").textContent="Copy this link: "+currentPro
 async function logout(){
 await client.auth.signOut();
 currentUser=null;
+signupMode=false;
 show("login");
+document.getElementById("loginMessage").textContent="";
 }
 
 async function start(){
@@ -264,6 +369,7 @@ return;
 }
 
 const {data}=await client.auth.getSession();
+
 if(data.session){
 currentUser=data.session.user;
 await openDashboard();
@@ -271,6 +377,7 @@ await openDashboard();
 show("login");
 }
 }
+
 start();
 </script>
 </body>
