@@ -64,8 +64,23 @@ Forgot Password?
 <label>Business Name</label>
 <input id="business_name" placeholder="Your business name">
 
-<label>Profile Photo / Logo URL</label>
-<input id="profile_photo" placeholder="https://...">
+<label>Upload Profile Photo / Logo</label>
+
+<img id="photoPreview"
+alt="Profile photo preview"
+style="display:none;width:120px;height:120px;object-fit:cover;border-radius:50%;margin:15px auto;">
+
+<input id="photoFile"
+type="file"
+accept="image/jpeg,image/png,image/webp">
+
+<input id="profile_photo" type="hidden">
+
+<button class="secondary" onclick="uploadPhoto()">
+Upload Photo
+</button>
+
+<p id="photoMessage"></p>
 
 <label>Phone Number</label>
 <input id="phone" placeholder="+44...">
@@ -236,6 +251,18 @@ return;
 fields.forEach(field=>{
 document.getElementById(inputId(field)).value=data[field]||"";
 });
+  const preview = document.getElementById("photoPreview");
+
+if(data.profile_photo){
+preview.src = data.profile_photo;
+preview.style.display = "block";
+}else{
+preview.removeAttribute("src");
+preview.style.display = "none";
+}
+
+document.getElementById("photoFile").value = "";
+document.getElementById("photoMessage").textContent = "";
 
 currentProfileLink=window.location.origin+window.location.pathname+
 "?profile="+currentUser.id;
@@ -408,6 +435,79 @@ msg.textContent = "If an account exists, check your email for a password reset l
 }catch(error){
 
 msg.textContent = "Something went wrong. Please try again.";
+
+}
+
+}
+  async function uploadPhoto(){
+
+const file = document.getElementById("photoFile").files[0];
+const msg = document.getElementById("photoMessage");
+
+if(!currentUser){
+msg.textContent = "Please log in first.";
+return;
+}
+
+if(!file){
+msg.textContent = "Please select a photo.";
+return;
+}
+
+const allowedTypes = {
+"image/jpeg":"jpg",
+"image/png":"png",
+"image/webp":"webp"
+};
+
+if(!allowedTypes[file.type]){
+msg.textContent = "Please select a JPG, PNG or WEBP photo.";
+return;
+}
+
+if(file.size > 5 * 1024 * 1024){
+msg.textContent = "Photo must be under 5 MB.";
+return;
+}
+
+msg.textContent = "Uploading photo...";
+
+try{
+
+const extension = allowedTypes[file.type];
+const filePath = currentUser.id + "/" +
+crypto.randomUUID() + "." + extension;
+
+const {error} = await client.storage
+.from("profile-photos")
+.upload(filePath,file,{
+contentType:file.type,
+upsert:false
+});
+
+if(error){
+msg.textContent = error.message;
+return;
+}
+
+const {data} = client.storage
+.from("profile-photos")
+.getPublicUrl(filePath);
+
+document.getElementById("profile_photo").value =
+data.publicUrl;
+
+const preview = document.getElementById("photoPreview");
+
+preview.src = data.publicUrl;
+preview.style.display = "block";
+
+msg.textContent =
+"Photo uploaded! Click Save Profile to publish.";
+
+}catch(error){
+
+msg.textContent = "Upload failed. Please try again.";
 
 }
 
