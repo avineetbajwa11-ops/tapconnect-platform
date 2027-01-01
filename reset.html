@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reset Password | TapConnect</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+body{
+font-family:Arial,sans-serif;
+background:#0b1019;
+color:white;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:450px;
+}
+
+.logo{
+text-align:center;
+font-size:30px;
+font-weight:800;
+margin-bottom:12px;
+}
+
+.logo span{
+color:#54dfbd;
+}
+
+.subtitle{
+text-align:center;
+color:#9ba7b7;
+margin-bottom:30px;
+}
+
+.card{
+background:#151e2c;
+border:1px solid #293548;
+border-radius:18px;
+padding:25px;
+}
+
+h2{
+margin-bottom:12px;
+}
+
+p{
+color:#9ba7b7;
+font-size:14px;
+line-height:1.6;
+}
+
+input{
+width:100%;
+padding:15px;
+margin-top:15px;
+border:1px solid #354257;
+border-radius:9px;
+background:#0d1521;
+color:white;
+font-size:16px;
+}
+
+button,.link{
+display:block;
+width:100%;
+padding:15px;
+margin-top:18px;
+border:0;
+border-radius:9px;
+background:#54dfbd;
+color:#071710;
+font-weight:bold;
+font-size:15px;
+text-align:center;
+text-decoration:none;
+cursor:pointer;
+}
+
+button:disabled{
+opacity:0.5;
+cursor:not-allowed;
+}
+
+.secondary{
+background:transparent;
+color:#54dfbd;
+border:1px solid #54dfbd;
+}
+
+#message{
+margin-top:18px;
+text-align:center;
+overflow-wrap:anywhere;
+}
+
+#resetForm{
+display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">TAP<span>CONNECT</span></div>
+<div class="subtitle">Your identity. One tap away.</div>
+
+<div class="card">
+
+<h2>Reset Password</h2>
+
+<p id="status">Checking your password reset link...</p>
+
+<div id="resetForm">
+
+<input
+id="newPassword"
+type="password"
+autocomplete="new-password"
+placeholder="New password">
+
+<input
+id="confirmPassword"
+type="password"
+autocomplete="new-password"
+placeholder="Confirm new password">
+
+<button id="resetButton" onclick="resetPassword()">
+Update Password
+</button>
+
+</div>
+
+<p id="message"></p>
+
+<a class="link secondary"
+href="https://avineetbajwa11-ops.github.io/tapconnect-platform/">
+Back to Login
+</a>
+
+</div>
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://wjliimudezhzzunmqhio.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_a0ZZ8_39EEac4hwXTf2V4Q_g-KkqCjU";
+
+const client = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let recoveryReady = false;
+
+client.auth.onAuthStateChange((event, session) => {
+
+if(event === "PASSWORD_RECOVERY" && session){
+
+recoveryReady = true;
+
+document.getElementById("status").textContent =
+"Enter your new password below.";
+
+document.getElementById("resetForm").style.display =
+"block";
+
+}
+
+});
+
+async function resetPassword(){
+
+const password =
+document.getElementById("newPassword").value;
+
+const confirm =
+document.getElementById("confirmPassword").value;
+
+const msg =
+document.getElementById("message");
+
+const button =
+document.getElementById("resetButton");
+
+if(!recoveryReady){
+
+msg.textContent =
+"Invalid or expired password reset link.";
+
+return;
+
+}
+
+if(password.length < 8){
+
+msg.textContent =
+"Password must contain at least 8 characters.";
+
+return;
+
+}
+
+if(password !== confirm){
+
+msg.textContent =
+"Passwords do not match.";
+
+return;
+
+}
+
+button.disabled = true;
+
+msg.textContent = "Updating password...";
+
+try{
+
+const {error} = await client.auth.updateUser({
+password: password
+});
+
+if(error){
+
+msg.textContent = error.message;
+
+button.disabled = false;
+
+return;
+
+}
+
+recoveryReady = false;
+
+document.getElementById("resetForm").style.display =
+"none";
+
+document.getElementById("status").textContent =
+"Password updated successfully!";
+
+msg.textContent =
+"You can now log in with your new password.";
+
+await client.auth.signOut();
+
+}catch(error){
+
+msg.textContent =
+"Something went wrong. Please try again.";
+
+button.disabled = false;
+
+}
+
+}
+
+setTimeout(()=>{
+
+if(!recoveryReady){
+
+document.getElementById("status").textContent =
+"Please open a valid password reset link from your email. If your link has expired, request a new one.";
+
+}
+
+},5000);
+
+</script>
+
+</body>
+</html>
