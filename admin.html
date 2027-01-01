@@ -1,10 +1,136 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>TapConnect Admin</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TapConnect Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#0b1019;color:white;font-family:Arial}
+.container{max-width:850px;margin:auto}
+h1{color:#54dfbd}
+.card{background:#151e2c;border:1px solid #293548;border-radius:15px;padding:20px;margin:18px 0}
+input{width:100%;padding:14px;margin:8px 0;background:#0d1521;color:white;border:1px solid #354257;border-radius:8px}
+button{padding:13px 18px;background:#54dfbd;border:0;border-radius:8px;font-weight:bold;margin-top:10px;cursor:pointer}
+.secondary{background:#293548;color:white}
+.customer{border-top:1px solid #354257;padding:15px 0}
+a{color:#54dfbd;word-break:break-all}
+.small{color:#9ba7b7;font-size:13px}
+#dashboard{display:none}
+#message{color:#54dfbd}
+</style>
 </head>
 <body>
-  <h1>TapConnect Admin Dashboard</h1>
-  <p>Admin panel setup in progress.</p>
+<div class="container">
+<h1>TAPCONNECT ADMIN</h1>
+<p class="small">Customer management dashboard</p>
+
+<div class="card" id="login">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard">
+<div class="card">
+<h2>Customers</h2>
+<p id="count">Loading...</p>
+<button onclick="loadCustomers()">Refresh Customers</button>
+<button class="secondary" onclick="logout()">Log Out</button>
+<p id="status"></p>
+</div>
+<div class="card" id="customers"></div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://wjliimudezhzzunmqhio.supabase.co";
+const SUPABASE_KEY = "sb_publishable_a0ZZ8_39EEac4hwXTf2V4Q_g-KkqCjU";
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
+ msg.textContent="Please wait...";
+ const {error}=await client.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ await checkAdmin();
+}
+
+async function checkAdmin(){
+ const {data:{user}}=await client.auth.getUser();
+ if(!user){showLogin("Please log in.");return;}
+ const {data,isAdmin,error}=await client.rpc("is_tapconnect_admin");
+ if(error || data!==true){
+  await client.auth.signOut();
+  showLogin("Access denied. Admin account only.");
+  return;
+ }
+ document.getElementById("login").style.display="none";
+ document.getElementById("dashboard").style.display="block";
+ await loadCustomers();
+}
+
+async function loadCustomers(){
+ const status=document.getElementById("status");
+ const list=document.getElementById("customers");
+ status.textContent="Loading customers...";
+ const {data,error}=await client.from("profiles")
+ .select("id,slug,full_name,business_name,phone,email,website,instagram,google_review,created_at")
+ .order("created_at",{ascending:false});
+ if(error){status.textContent=error.message;return;}
+ document.getElementById("count").textContent="Total customers: "+data.length;
+ list.innerHTML="";
+ if(data.length===0){list.textContent="No customers found.";return;}
+ data.forEach(p=>{
+  const profileLink=location.origin+location.pathname.replace("admin.html","")+"?profile="+encodeURIComponent(p.id);
+  const item=document.createElement("div");
+  item.className="customer";
+  const title=document.createElement("h3");
+  title.textContent=p.business_name||p.full_name||"Unnamed customer";
+  item.appendChild(title);
+  const details=[
+   "Name: "+(p.full_name||"-"),
+   "Business: "+(p.business_name||"-"),
+   "Phone: "+(p.phone||"-"),
+   "Email: "+(p.email||"-"),
+   "Website: "+(p.website||"-"),
+   "Instagram: "+(p.instagram||"-")
+  ];
+  details.forEach(t=>{
+   const line=document.createElement("p");
+   line.textContent=t;
+   item.appendChild(line);
+  });
+  const link=document.createElement("a");
+  link.href=profileLink;
+  link.target="_blank";
+  link.textContent="Open customer profile";
+  item.appendChild(link);
+  list.appendChild(item);
+ });
+ status.textContent="Customer list loaded.";
+}
+
+function showLogin(message){
+ document.getElementById("login").style.display="block";
+ document.getElementById("dashboard").style.display="none";
+ document.getElementById("message").textContent=message;
+}
+
+async function logout(){
+ await client.auth.signOut();
+ showLogin("Logged out.");
+}
+
+client.auth.getSession().then(({data})=>{
+ if(data.session) checkAdmin();
+});
+</script>
 </body>
 </html>
