@@ -380,7 +380,38 @@ await openDashboard();
 show("login");
 }
 }
+async function forgotPassword(){
 
+const email = document.getElementById("email").value.trim();
+const msg = document.getElementById("loginMessage");
+
+if(!email){
+msg.textContent = "Please enter your email address first.";
+return;
+}
+
+msg.textContent = "Sending password reset email...";
+
+try{
+
+const {error} = await client.auth.resetPasswordForEmail(email,{
+redirectTo: "https://avineetbajwa11-ops.github.io/tapconnect-platform/reset.html"
+});
+
+if(error){
+msg.textContent = error.message;
+return;
+}
+
+msg.textContent = "If an account exists, check your email for a password reset link.";
+
+}catch(error){
+
+msg.textContent = "Something went wrong. Please try again.";
+
+}
+
+}
 start();
 </script>
 </body>
