@@ -1,136 +1,682 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TapConnect Admin</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px;background:#0b1019;color:white;font-family:Arial}
-.container{max-width:850px;margin:auto}
-h1{color:#54dfbd}
-.card{background:#151e2c;border:1px solid #293548;border-radius:15px;padding:20px;margin:18px 0}
-input{width:100%;padding:14px;margin:8px 0;background:#0d1521;color:white;border:1px solid #354257;border-radius:8px}
-button{padding:13px 18px;background:#54dfbd;border:0;border-radius:8px;font-weight:bold;margin-top:10px;cursor:pointer}
-.secondary{background:#293548;color:white}
-.customer{border-top:1px solid #354257;padding:15px 0}
-a{color:#54dfbd;word-break:break-all}
-.small{color:#9ba7b7;font-size:13px}
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+background:#0b1019;
+color:white;
+font-family:Arial,sans-serif;
+padding:20px;
+min-height:100vh;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:15px;
+margin:20px 0 30px;
+}
+
+.logo{
+font-size:28px;
+font-weight:800;
+}
+
+.logo span{color:#54dfbd}
+
+.subtitle{
+color:#9ba7b7;
+font-size:14px;
+margin-top:8px;
+}
+
+.card{
+background:#151e2c;
+border:1px solid #293548;
+border-radius:18px;
+padding:24px;
+margin-bottom:20px;
+}
+
+h2{margin-bottom:15px}
+
+input,select{
+width:100%;
+padding:15px;
+margin:8px 0;
+background:#0d1521;
+color:white;
+border:1px solid #354257;
+border-radius:10px;
+font-size:15px;
+}
+
+button,.button{
+display:inline-block;
+padding:13px 18px;
+background:#54dfbd;
+color:#071710;
+border:0;
+border-radius:9px;
+font-size:14px;
+font-weight:bold;
+cursor:pointer;
+text-decoration:none;
+margin-top:10px;
+}
+
+button:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
+.secondary{
+background:#293548;
+color:white;
+}
+
+.danger{
+background:#40232c;
+color:#ff9393;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+margin-bottom:20px;
+}
+
+.stat{
+background:#151e2c;
+border:1px solid #293548;
+border-radius:16px;
+padding:22px;
+}
+
+.stat p{
+color:#9ba7b7;
+font-size:13px;
+margin-bottom:12px;
+}
+
+.stat h2{
+font-size:34px;
+margin:0;
+}
+
+.green{color:#54dfbd}
+.red{color:#ff9393}
+
+.customer{
+background:#151e2c;
+border:1px solid #293548;
+border-radius:16px;
+padding:22px;
+margin-bottom:15px;
+overflow-wrap:anywhere;
+}
+
+.customer-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+margin-bottom:16px;
+}
+
+.customer p{
+color:#b6c4d5;
+font-size:14px;
+margin:9px 0;
+}
+
+.badge{
+padding:7px 12px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+}
+
+.active{
+background:#173d35;
+color:#54dfbd;
+}
+
+.inactive{
+background:#40232c;
+color:#ff9393;
+}
+
+.actions{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-top:15px;
+}
+
 #dashboard{display:none}
-#message{color:#54dfbd}
+
+#login{
+max-width:450px;
+margin:50px auto;
+}
+
+#login button{width:100%}
+
+#message,#status{
+color:#54dfbd;
+font-size:14px;
+margin-top:15px;
+line-height:1.5;
+}
+
+.filters{
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:12px;
+}
+
+@media(max-width:600px){
+
+body{padding:12px}
+
+.logo{font-size:23px}
+
+.stats{gap:8px}
+
+.stat{padding:14px 10px}
+
+.stat h2{font-size:26px}
+
+.stat p{font-size:11px}
+
+.filters{grid-template-columns:1fr}
+
+.customer{padding:16px}
+
+}
 </style>
 </head>
+
 <body>
+
 <div class="container">
-<h1>TAPCONNECT ADMIN</h1>
-<p class="small">Customer management dashboard</p>
+
+<div class="header">
+<div>
+<div class="logo">TAP<span>CONNECT</span> ADMIN</div>
+<p class="subtitle">Customer Management Control Panel</p>
+</div>
+</div>
 
 <div class="card" id="login">
+
 <h2>Admin Login</h2>
+
 <input id="email" type="email" placeholder="Admin email">
+
 <input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
+
+<button onclick="login()">Secure Login</button>
+
 <p id="message"></p>
+
 </div>
 
 <div id="dashboard">
-<div class="card">
-<h2>Customers</h2>
-<p id="count">Loading...</p>
-<button onclick="loadCustomers()">Refresh Customers</button>
-<button class="secondary" onclick="logout()">Log Out</button>
-<p id="status"></p>
+
+<div class="stats">
+
+<div class="stat">
+<p>Total Customers</p>
+<h2 id="totalCount">—</h2>
 </div>
-<div class="card" id="customers"></div>
+
+<div class="stat">
+<p>Active Profiles</p>
+<h2 class="green" id="activeCount">—</h2>
+</div>
+
+<div class="stat">
+<p>Inactive Profiles</p>
+<h2 class="red" id="inactiveCount">—</h2>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Manage Customers</h2>
+
+<div class="filters">
+
+<input id="search"
+placeholder="Search name, business, email or phone..."
+oninput="renderCustomers()">
+
+<select id="filter" onchange="renderCustomers()">
+<option value="all">All Customers</option>
+<option value="active">Active Profiles</option>
+<option value="inactive">Inactive Profiles</option>
+</select>
+
+</div>
+
+<div class="actions">
+
+<button onclick="loadCustomers()">
+Refresh Customers
+</button>
+
+<button class="secondary" onclick="logout()">
+Log Out
+</button>
+
+</div>
+
+<p id="status"></p>
+
+</div>
+
+<div id="customers"></div>
+
 </div>
 </div>
 
 <script>
-const SUPABASE_URL = "https://wjliimudezhzzunmqhio.supabase.co";
-const SUPABASE_KEY = "sb_publishable_a0ZZ8_39EEac4hwXTf2V4Q_g-KkqCjU";
-const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const SUPABASE_URL =
+"https://wjliimudezhzzunmqhio.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_a0ZZ8_39EEac4hwXTf2V4Q_g-KkqCjU";
+
+const client = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let allCustomers = [];
+
+const BASE_URL =
+"https://avineetbajwa11-ops.github.io/tapconnect-platform/";
 
 async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("message");
- msg.textContent="Please wait...";
- const {error}=await client.auth.signInWithPassword({email,password});
- if(error){msg.textContent=error.message;return;}
- await checkAdmin();
+
+const email =
+document.getElementById("email").value.trim();
+
+const password =
+document.getElementById("password").value;
+
+const msg =
+document.getElementById("message");
+
+if(!email || !password){
+msg.textContent="Enter your email and password.";
+return;
+}
+
+msg.textContent="Signing in...";
+
+try{
+
+const {error} =
+await client.auth.signInWithPassword({
+email,password
+});
+
+if(error){
+msg.textContent=error.message;
+return;
+}
+
+await checkAdmin();
+
+}catch(error){
+
+msg.textContent="Login failed. Please try again.";
+
+}
+
 }
 
 async function checkAdmin(){
- const {data:{user}}=await client.auth.getUser();
- if(!user){showLogin("Please log in.");return;}
- const {data,isAdmin,error}=await client.rpc("is_tapconnect_admin");
- if(error || data!==true){
-  await client.auth.signOut();
-  showLogin("Access denied. Admin account only.");
-  return;
- }
- document.getElementById("login").style.display="none";
- document.getElementById("dashboard").style.display="block";
- await loadCustomers();
+
+const {data:{user}} =
+await client.auth.getUser();
+
+if(!user){
+showLogin("Please log in.");
+return;
+}
+
+const {data,error} =
+await client.rpc("is_tapconnect_admin");
+
+if(error || data!==true){
+
+await client.auth.signOut();
+
+showLogin("Access denied. Admin accounts only.");
+
+return;
+
+}
+
+document.getElementById("login").style.display="none";
+
+document.getElementById("dashboard").style.display="block";
+
+await loadCustomers();
+
 }
 
 async function loadCustomers(){
- const status=document.getElementById("status");
- const list=document.getElementById("customers");
- status.textContent="Loading customers...";
- const {data,error}=await client.from("profiles")
- .select("id,slug,full_name,business_name,phone,email,website,instagram,google_review,created_at")
- .order("created_at",{ascending:false});
- if(error){status.textContent=error.message;return;}
- document.getElementById("count").textContent="Total customers: "+data.length;
- list.innerHTML="";
- if(data.length===0){list.textContent="No customers found.";return;}
- data.forEach(p=>{
-  const profileLink=location.origin+location.pathname.replace("admin.html","")+"?profile="+encodeURIComponent(p.id);
-  const item=document.createElement("div");
-  item.className="customer";
-  const title=document.createElement("h3");
-  title.textContent=p.business_name||p.full_name||"Unnamed customer";
-  item.appendChild(title);
-  const details=[
-   "Name: "+(p.full_name||"-"),
-   "Business: "+(p.business_name||"-"),
-   "Phone: "+(p.phone||"-"),
-   "Email: "+(p.email||"-"),
-   "Website: "+(p.website||"-"),
-   "Instagram: "+(p.instagram||"-")
-  ];
-  details.forEach(t=>{
-   const line=document.createElement("p");
-   line.textContent=t;
-   item.appendChild(line);
-  });
-  const link=document.createElement("a");
-  link.href=profileLink;
-  link.target="_blank";
-  link.textContent="Open customer profile";
-  item.appendChild(link);
-  list.appendChild(item);
- });
- status.textContent="Customer list loaded.";
+
+const status =
+document.getElementById("status");
+
+status.textContent="Loading customers...";
+
+try{
+
+const customers=[];
+const pageSize=500;
+
+for(let offset=0;;offset+=pageSize){
+
+const {data,error} =
+await client.from("profiles")
+.select("id,full_name,business_name,phone,email,website,instagram,is_active,is_public,created_at")
+.order("created_at",{ascending:false})
+.order("id",{ascending:true})
+.range(offset,offset+pageSize-1);
+
+if(error) throw error;
+
+customers.push(...data);
+
+if(data.length<pageSize) break;
+
+}
+
+allCustomers=customers;
+
+document.getElementById("totalCount").textContent=
+allCustomers.length;
+
+document.getElementById("activeCount").textContent=
+allCustomers.filter(p=>p.is_active===true).length;
+
+document.getElementById("inactiveCount").textContent=
+allCustomers.filter(p=>p.is_active===false).length;
+
+renderCustomers();
+
+status.textContent="Customer list updated.";
+
+}catch(error){
+
+status.textContent="Error: "+error.message;
+
+}
+
+}
+
+function renderCustomers(){
+
+const search =
+document.getElementById("search").value.toLowerCase().trim();
+
+const filter =
+document.getElementById("filter").value;
+
+const list =
+document.getElementById("customers");
+
+list.innerHTML="";
+
+const filtered=allCustomers.filter(p=>{
+
+const text=[
+p.full_name,
+p.business_name,
+p.email,
+p.phone
+].filter(Boolean).join(" ").toLowerCase();
+
+const matchesSearch=text.includes(search);
+
+const matchesFilter=
+filter==="all" ||
+(filter==="active" && p.is_active===true) ||
+(filter==="inactive" && p.is_active===false);
+
+return matchesSearch && matchesFilter;
+
+});
+
+if(filtered.length===0){
+
+list.textContent="No matching customers found.";
+
+return;
+
+}
+
+filtered.forEach(p=>{
+
+const item=document.createElement("div");
+
+item.className="customer";
+
+const header=document.createElement("div");
+
+header.className="customer-header";
+
+const title=document.createElement("h3");
+
+title.textContent=
+p.business_name ||
+p.full_name ||
+"Unnamed Customer";
+
+const badge=document.createElement("span");
+
+badge.className=
+"badge "+(p.is_active?"active":"inactive");
+
+badge.textContent=
+p.is_active?"ACTIVE":"INACTIVE";
+
+header.appendChild(title);
+header.appendChild(badge);
+
+item.appendChild(header);
+
+const details=[
+
+"Name: "+(p.full_name||"-"),
+
+"Business: "+(p.business_name||"-"),
+
+"Phone: "+(p.phone||"-"),
+
+"Profile Email: "+(p.email||"-"),
+
+"Website: "+(p.website||"-"),
+
+"Instagram: "+(p.instagram||"-"),
+
+"Published: "+(p.is_public?"Yes":"No"),
+
+"Joined: "+(
+p.created_at
+?new Date(p.created_at).toLocaleDateString("en-GB")
+:"-"
+)
+
+];
+
+details.forEach(text=>{
+
+const line=document.createElement("p");
+
+line.textContent=text;
+
+item.appendChild(line);
+
+});
+
+const actions=document.createElement("div");
+
+actions.className="actions";
+
+const link=document.createElement("a");
+
+link.className="button secondary";
+
+link.href=BASE_URL+"?profile="+encodeURIComponent(p.id);
+
+link.target="_blank";
+
+link.rel="noopener noreferrer";
+
+link.textContent="View Profile";
+
+actions.appendChild(link);
+
+const toggle=document.createElement("button");
+
+toggle.className=p.is_active?"danger":"";
+
+toggle.textContent=
+p.is_active?"Deactivate Profile":"Activate Profile";
+
+toggle.onclick=()=>changeStatus(
+p.id,
+!p.is_active,
+toggle
+);
+
+actions.appendChild(toggle);
+
+item.appendChild(actions);
+
+list.appendChild(item);
+
+});
+
+}
+
+async function changeStatus(id,newStatus,button){
+
+const action=newStatus?"activate":"deactivate";
+
+if(!confirm("Are you sure you want to "+action+" this profile?")){
+return;
+}
+
+const status=document.getElementById("status");
+
+button.disabled=true;
+
+status.textContent="Updating profile...";
+
+try{
+
+const {data:allowed,error:adminError}=
+await client.rpc("is_tapconnect_admin");
+
+if(adminError || allowed!==true){
+throw new Error("Admin permission required.");
+}
+
+const {data,error} =
+await client.from("profiles")
+.update({is_active:newStatus})
+.eq("id",id)
+.select("id,is_active")
+.single();
+
+if(error) throw error;
+
+if(!data || data.is_active!==newStatus){
+throw new Error("Status change could not be verified.");
+}
+
+await loadCustomers();
+
+status.textContent=
+newStatus
+?"Profile activated successfully."
+:"Profile deactivated successfully.";
+
+}catch(error){
+
+status.textContent="Error: "+error.message;
+
+}finally{
+
+button.disabled=false;
+
+}
+
 }
 
 function showLogin(message){
- document.getElementById("login").style.display="block";
- document.getElementById("dashboard").style.display="none";
- document.getElementById("message").textContent=message;
+
+allCustomers=[];
+
+document.getElementById("customers").innerHTML="";
+
+document.getElementById("password").value="";
+
+document.getElementById("login").style.display="block";
+
+document.getElementById("dashboard").style.display="none";
+
+document.getElementById("message").textContent=message;
+
 }
 
 async function logout(){
- await client.auth.signOut();
- showLogin("Logged out.");
+
+const {error}=await client.auth.signOut();
+
+if(error){
+document.getElementById("status").textContent=error.message;
+return;
+}
+
+showLogin("Logged out.");
+
 }
 
 client.auth.getSession().then(({data})=>{
- if(data.session) checkAdmin();
+
+if(data.session) checkAdmin();
+
 });
+
 </script>
+
 </body>
 </html>
