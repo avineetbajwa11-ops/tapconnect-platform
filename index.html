@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TapConnect</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial;background:#0b1019;color:white;padding:20px;min-height:100vh}
@@ -116,6 +116,21 @@ Upload Photo
 <h3>Your NFC Profile Link</h3>
 <p id="profileUrl"></p>
 <button class="secondary" onclick="copyProfileLink()">Copy Profile Link</button>
+  <div style="margin-top:25px;text-align:center;">
+
+<h3>Your Personal QR Code</h3>
+
+<p>Scan to open your digital profile.</p>
+
+<div id="qrCode"
+style="background:white;padding:16px;border-radius:12px;width:fit-content;margin:20px auto;">
+</div>
+
+<button class="secondary" onclick="downloadQR()">
+Download QR Code
+</button>
+
+</div>
 </div>
 
 <button class="secondary" onclick="logout()">Log Out</button>
@@ -510,6 +525,51 @@ msg.textContent =
 msg.textContent = "Upload failed. Please try again.";
 
 }
+
+}
+  function generateQR(){
+
+const qrBox = document.getElementById("qrCode");
+
+if(!qrBox || !currentProfileLink) return;
+
+qrBox.innerHTML = "";
+
+new QRCode(qrBox,{
+text: currentProfileLink,
+width: 220,
+height: 220,
+colorDark: "#000000",
+colorLight: "#ffffff",
+correctLevel: QRCode.CorrectLevel.H
+});
+
+}
+
+function downloadQR(){
+
+const qrBox = document.getElementById("qrCode");
+const canvas = qrBox.querySelector("canvas");
+
+if(!canvas){
+alert("QR code is not ready yet.");
+return;
+}
+
+const output = document.createElement("canvas");
+output.width = canvas.width + 40;
+output.height = canvas.height + 40;
+
+const ctx = output.getContext("2d");
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(0,0,output.width,output.height);
+ctx.drawImage(canvas,20,20);
+
+const link = document.createElement("a");
+
+link.download = "TapConnect-QR-Code.png";
+link.href = output.toDataURL("image/png");
+link.click();
 
 }
 start();
