@@ -145,7 +145,9 @@ Download QR Code
 <p class="publicInfo" id="publicPhone"></p>
 <p class="publicInfo" id="publicEmail"></p>
 <div id="publicLinks"></div>
-</div>
+<button onclick="saveContact()">
+Save Contact
+</button>
 </div>
 
 </div>
@@ -572,6 +574,45 @@ const link = document.createElement("a");
 link.download = "TapConnect-QR-Code.png";
 link.href = output.toDataURL("image/png");
 link.click();
+
+}
+  function saveContact(){
+
+const name = document.getElementById("publicName").textContent;
+const business = document.getElementById("publicBusiness").textContent;
+const phone = document.getElementById("publicPhone").textContent;
+const email = document.getElementById("publicEmail").textContent;
+
+function clean(value){
+return value.replace(/\\/g,"\\\\")
+.replace(/\r?\n/g,"\\n")
+.replace(/;/g,"\\;")
+.replace(/,/g,"\\,");
+}
+
+const vcard = [
+"BEGIN:VCARD",
+"VERSION:3.0",
+"FN:" + clean(name || business),
+"N:" + clean(name || business) + ";;;;",
+"ORG:" + clean(business),
+"TEL;TYPE=CELL:" + clean(phone),
+"EMAIL:" + clean(email),
+"END:VCARD"
+].join("\r\n") + "\r\n";
+
+const blob = new Blob([vcard],{
+type:"text/vcard;charset=utf-8"
+});
+
+const url = URL.createObjectURL(blob);
+const link = document.createElement("a");
+
+link.href = url;
+link.download = "TapConnect-Contact.vcf";
+link.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
 
 }
 start();
