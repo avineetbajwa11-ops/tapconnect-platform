@@ -399,7 +399,22 @@ if(!["http:","https:"].includes(parsed.protocol))return;
 
 const a=document.createElement("a");
 a.className="link";
-a.textContent=label;
+const icons = {
+"WhatsApp": "fa-brands fa-whatsapp",
+"Website": "fa-solid fa-globe",
+"Instagram": "fa-brands fa-instagram",
+"Facebook": "fa-brands fa-facebook",
+"TikTok": "fa-brands fa-tiktok",
+"LinkedIn": "fa-brands fa-linkedin",
+"Google Reviews": "fa-brands fa-google"
+};
+
+const icon = document.createElement("i");
+icon.className = icons[label] || "fa-solid fa-link";
+icon.style.fontSize = "23px";
+
+a.appendChild(icon);
+a.appendChild(document.createTextNode(label));
 a.href=parsed.href;
 a.target="_blank";
 a.rel="noopener noreferrer";
