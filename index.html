@@ -114,7 +114,18 @@ button,.link{display:block;width:100%;padding:15px;margin-top:16px;border:0;bord
 
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
-
+<div id="termsConsent" style="display:none;margin-top:18px;">
+<label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;">
+<input type="checkbox" id="acceptTerms"
+style="width:18px;height:18px;margin:0;flex-shrink:0;">
+<span>
+I agree to the
+<a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:#54dfbd;">Terms & Conditions</a>
+and acknowledge the
+<a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:#54dfbd;">Privacy Policy</a>.
+</span>
+</label>
+</div>
 <button id="authButton" onclick="handleAuth()">Login</button>
 <button class="secondary" id="toggleButton" onclick="toggleAuthMode()">Create an account</button>
 <button class="secondary" onclick="forgotPassword()">
@@ -296,7 +307,10 @@ document.getElementById(id).style.display="block";
 
 function toggleAuthMode(){
 signupMode = !signupMode;
+document.getElementById("termsConsent").style.display =
+signupMode ? "block" : "none";
 
+document.getElementById("acceptTerms").checked = false;
 document.getElementById("authHeading").textContent =
 signupMode ? "Create your account" : "Welcome back";
 
@@ -327,12 +341,26 @@ if(signupMode && password.length<6){
 msg.textContent="Password must be at least 6 characters.";
 return;
 }
-
+if(signupMode && !document.getElementById("acceptTerms").checked){
+msg.textContent = "Please accept the Terms & Conditions before creating an account.";
+return;
+}
 msg.textContent="Please wait...";
 
 try{
 if(signupMode){
-const {data,error}=await client.auth.signUp({email,password});
+const {data,error}=await client.auth.signUp({
+email,
+password,
+options:{
+data:{
+terms_accepted:true,
+terms_version:"2027-01-01",
+privacy_acknowledged:true,
+privacy_version:"2027-01-01"
+}
+}
+});
 
 if(error){
 msg.textContent=error.message;
