@@ -215,6 +215,21 @@ Download QR Code
 <p class="publicInfo" id="publicPhone"></p>
 <p class="publicInfo" id="publicEmail"></p>
 <div id="publicLinks"></div>
+  <div style="text-align:center;margin-top:30px;padding-top:20px;border-top:1px solid #354657;">
+
+<p style="font-size:11px;letter-spacing:2px;color:#9ba7b7;">
+POWERED BY
+</p>
+
+<p style="font-size:20px;font-weight:800;color:white;margin-top:5px;">
+TAP<span style="color:#54dfbd;">CONNECT</span>
+</p>
+
+<p style="font-size:11px;margin-top:5px;">
+Your identity. One tap away.
+</p>
+
+</div>
 <button onclick="saveContact()">
 Save Contact
 </button>
@@ -450,7 +465,12 @@ links.innerHTML="";
 if(data.phone){
 const a=document.createElement("a");
 a.className="link";
-a.textContent="Call";
+const callIcon = document.createElement("i");
+callIcon.className = "fa-solid fa-phone";
+callIcon.style.fontSize = "22px";
+
+a.appendChild(callIcon);
+a.appendChild(document.createTextNode("Call"));
 a.href="tel:"+data.phone;
 links.appendChild(a);
 }
