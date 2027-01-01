@@ -5,7 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TapConnect</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -29,7 +30,76 @@ button,.link{display:block;width:100%;padding:15px;margin-top:16px;border:0;bord
 .publicInfo{text-align:center;margin:8px 0}
 #publicLinks{margin-top:18px}
 #profileUrl{word-break:break-all;color:#54dfbd;margin-top:12px}
-</style>
+/* PREMIUM PUBLIC PROFILE */
+
+#publicPage .card {
+  max-width: 440px;
+  margin: 20px auto;
+  padding: 32px 24px;
+  border-radius: 28px;
+  background: linear-gradient(145deg,#1b2939,#101722);
+  border: 1px solid #354657;
+  box-shadow: 0 20px 50px rgba(0,0,0,.35);
+}
+
+#publicPhoto {
+  width: 125px;
+  height: 125px;
+  border: 4px solid #54dfbd;
+  padding: 4px;
+  box-shadow: 0 0 25px rgba(84,223,189,.2);
+}
+
+.publicName {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.8px;
+}
+
+.publicBusiness {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.publicInfo {
+  font-size: 14px;
+  color: #b6c4d5;
+  overflow-wrap: anywhere;
+}
+
+#publicPage button {
+  border-radius: 14px;
+  padding: 17px;
+  margin-top: 24px;
+  background: linear-gradient(135deg,#54dfbd,#26b99b);
+  font-size: 16px;
+}
+
+#publicLinks .link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #202e40;
+  color: white;
+  border: 1px solid #354657;
+  border-radius: 14px;
+  padding: 17px;
+  transition: .2s;
+}
+
+#publicLinks .link:hover {
+  background: #2c4055;
+  border-color: #54dfbd;
+  transform: translateY(-2px);
+}
+
+#publicLinks svg {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+}</style>
 </head>
 
 <body>
