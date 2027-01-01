@@ -309,7 +309,14 @@ const SUPABASE_KEY =
 
 const client = window.supabase.createClient(
 SUPABASE_URL,
-SUPABASE_KEY
+SUPABASE_KEY,
+{
+auth: {
+storageKey: "tapconnect-admin-auth",
+persistSession: true,
+autoRefreshToken: true
+}
+}
 );
 
 let allCustomers = [];
