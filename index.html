@@ -284,6 +284,7 @@ currentProfileLink=window.location.origin+window.location.pathname+
 
 document.getElementById("profileUrl").textContent=currentProfileLink;
 document.getElementById("shareArea").style.display="block";
+  generateQR();
 }
 
 async function saveProfile(){
@@ -313,6 +314,7 @@ currentProfileLink=window.location.origin+window.location.pathname+
 
 document.getElementById("profileUrl").textContent=currentProfileLink;
 document.getElementById("shareArea").style.display="block";
+  generateQR();
 }
 
 function addLink(container,label,url){
